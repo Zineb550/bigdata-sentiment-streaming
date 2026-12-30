@@ -22,7 +22,7 @@ def main():
         result.select("source", "text", "score", "sentiment")
         .writeStream.format("console")
         .outputMode("append")                    # affiche seulement les nouvelles lignes
-        .option("truncate", 80)
+        .option("truncate", "false")
         .option("numRows", 50)
         .trigger(processingTime="5 seconds")     # un micro-batch toutes les 5 secondes
         .start()
