@@ -144,6 +144,22 @@ services:
       - ./data:/app/data
     command: python /app/producer/file_producer.py --file /app/data/comments_sample.txt --delay 0.5
 
+  # Flux en temps réel : docker compose run --rm bluesky
+  bluesky:
+    build: .
+    image: sentiment-app
+    profiles: ["tools"]
+    init: true
+    depends_on:
+      init-topic:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      KAFKA_TOPIC: comments
+    volumes:
+      - ./producer:/app/producer
+    command: python /app/producer/bluesky_producer.py
+
 volumes:
   models:   # le modèle entraîné est conservé ici entre deux lancements
   esdata:   # les documents et les dashboards Kibana
