@@ -20,6 +20,11 @@ def build_message(line, source="file"):
     }
 
 
+def to_bytes(message):
+    """Kafka ne transporte que des octets : on encode le message en JSON."""
+    return json.dumps(message, ensure_ascii=False).encode("utf-8")
+
+
 def main():
     from kafka import KafkaProducer
 
@@ -32,8 +37,6 @@ def main():
     producer = KafkaProducer(
         bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP", "localhost:9092"),
         acks="all",  # Kafka confirme que chaque message est bien enregistré
-        key_serializer=lambda key: key.encode("utf-8"),
-        value_serializer=lambda msg: json.dumps(msg, ensure_ascii=False).encode("utf-8"),
     )
 
     count = 0
@@ -43,7 +46,8 @@ def main():
                 message = build_message(line)
                 if message is None:
                     continue
-                meta = producer.send(topic, key=message["id"], value=message).get(timeout=15)
+                future = producer.send(topic, key=message["id"].encode("utf-8"), value=to_bytes(message))
+                meta = future.get(timeout=15)
                 count += 1
                 print(f"[{count}] partition={meta.partition} offset={meta.offset} | {message['text']}")
                 time.sleep(args.delay)

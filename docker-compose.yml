@@ -52,10 +52,26 @@ services:
       - "4040:4040"
     volumes:
       - ./spark:/app/spark
+      - models:/app/models
+    # Pour rejouer le level 1 : définir la variable SPARK_APP=stream_level1.py
     command: >
       spark-submit --master local[2] --driver-memory 1g
       --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0
-      /app/spark/stream_level1.py
+      /app/spark/${SPARK_APP:-stream_level2.py}
+
+  # Lancé une seule fois : docker compose run --rm train
+  train:
+    build: .
+    image: sentiment-app
+    profiles: ["tools"]
+    volumes:
+      - ./spark:/app/spark
+      - ./data:/app/data
+      - ./docs:/app/docs
+      - models:/app/models
+    command: >
+      spark-submit --master local[4] --driver-memory 3g
+      /app/spark/train_model.py
 
   # Lancé à la demande : docker compose run --rm producer
   producer:
@@ -72,3 +88,6 @@ services:
       - ./producer:/app/producer
       - ./data:/app/data
     command: python /app/producer/file_producer.py --file /app/data/comments_sample.txt --delay 0.5
+
+volumes:
+  models:   # le modèle entraîné est conservé ici entre deux lancements

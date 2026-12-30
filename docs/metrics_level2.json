@@ -1,0 +1,41 @@
+{
+  "tweets_entrainement": 160264,
+  "test": {
+    "tweets": 39736,
+    "mots_cles": {
+      "exactitude": 0.5445,
+      "f1_positif": 0.6833,
+      "vrais_positifs": 19526,
+      "vrais_negatifs": 2110,
+      "faux_positifs": 17801,
+      "faux_negatifs": 299
+    },
+    "mllib": {
+      "exactitude": 0.7335,
+      "f1_positif": 0.7354,
+      "vrais_positifs": 14715,
+      "vrais_negatifs": 14431,
+      "faux_positifs": 5480,
+      "faux_negatifs": 5110
+    }
+  },
+  "test_annote_a_la_main": {
+    "tweets": 359,
+    "mots_cles": {
+      "exactitude": 0.5961,
+      "f1_positif": 0.7106,
+      "vrais_positifs": 178,
+      "vrais_negatifs": 36,
+      "faux_positifs": 141,
+      "faux_negatifs": 4
+    },
+    "mllib": {
+      "exactitude": 0.7214,
+      "f1_positif": 0.7268,
+      "vrais_positifs": 133,
+      "vrais_negatifs": 126,
+      "faux_positifs": 51,
+      "faux_negatifs": 49
+    }
+  }
+}

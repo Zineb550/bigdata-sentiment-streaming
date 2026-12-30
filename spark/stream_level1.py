@@ -3,13 +3,13 @@ import os
 
 from pyspark.sql import SparkSession
 
-from common import parse_messages, read_kafka
+from common import parse_messages, read_kafka, write_console
 from keyword_model import classify
 
 
 def main():
     spark = SparkSession.builder.appName("sentiment-level1").getOrCreate()
-    spark.sparkContext.setLogLevel("WARN")
+    spark.sparkContext.setLogLevel("ERROR")
 
     raw = read_kafka(
         spark,
@@ -17,17 +17,7 @@ def main():
         os.getenv("KAFKA_TOPIC", "comments"),
     )
     result = classify(parse_messages(raw))
-
-    query = (
-        result.select("source", "text", "score", "sentiment")
-        .writeStream.format("console")
-        .outputMode("append")                    # affiche seulement les nouvelles lignes
-        .option("truncate", "false")
-        .option("numRows", 50)
-        .trigger(processingTime="5 seconds")     # un micro-batch toutes les 5 secondes
-        .start()
-    )
-    query.awaitTermination()
+    write_console(result.select("source", "text", "score", "sentiment")).awaitTermination()
 
 
 if __name__ == "__main__":

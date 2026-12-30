@@ -29,3 +29,15 @@ def parse_messages(df):
         .where(F.col("text").isNotNull())        # ignore les messages mal formés
         .withColumn("created_at", F.to_timestamp("created_at"))
     )
+
+
+def write_console(df):
+    """Affiche les nouveaux résultats toutes les 5 secondes."""
+    return (
+        df.writeStream.format("console")
+        .outputMode("append")
+        .option("truncate", "false")
+        .option("numRows", 50)
+        .trigger(processingTime="5 seconds")
+        .start()
+    )
